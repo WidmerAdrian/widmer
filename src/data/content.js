@@ -18,35 +18,35 @@ export const CONTACT = {
 // `field` drives the isotherm background: +1 a hot pipe, −1 a cold one, 0 sound (rings instead of heat).
 export const MODES = {
   warm: {
-    label: "Wärme", name: "Wärmedämmung", code: "TYP-W · DIN 4140", accent: "#eb5b56", field: 1,
+    label: "Wärme", name: "Wärmedämmung", code: "DIN 4140", accent: "#eb5b56", field: 1,
     claim: "Wärme bleibt drin.", mid: ["Innen 80 °C.", "Aussen 24 °C."],
     layers: {
       medium: { label: "Medium", name: "Heizwasser", value: "80 °C", desc: "Niedertemperatur-Heizungswasser im geschlossenen Verteilkreislauf nach SWKI BT102-01.", specs: [["Vorlauf / Rücklauf", "80 °C / 60 °C"], ["Betriebsdruck", "PN 6"], ["Wasserqualität", "VDI 2035, entsalzt"], ["Volumenstrom", "ca. 1,1 m³/h"]] },
-      pipe: { label: "Träger", name: "Stahlrohr", value: "DN 100 · ⌀ 114,3", desc: "Nahtloses Präzisionsstahlrohr für Heizungs- und Warmwasseranwendungen mit geschweissten Verbindungen.", specs: [["Werkstoff", "S235JR · 1.0038"], ["Norm", "EN 10220 / EN 10216-2"], ["Abmessung", "⌀ 114,3 × 3,6 mm"], ["Verbindung", "WIG-Schweissmuffe"]], maker: "Mannesmann Line Pipe · Salzgitter" },
-      insul: { label: "Dämmstoff", name: "Mineralwolle", value: "60 mm · λ 0.035", desc: "Mineralwolle-Rohrschale für die Wärmedämmung von Heizungs- und Warmwasserleitungen.", specs: [["Dichte", "100 kg/m³"], ["λ bei 50 °C", "0.035 W/mK"], ["Temp. max.", "640 °C"], ["Brandklasse", "A1 nach EN 13501-1"]], maker: "Rockwool ProRox PS 960" },
-      mantle: { label: "Mantel", name: "Aluzink-Mantel", value: "0,8 mm", desc: "Aluzink-Blechmantel als mechanischer und feuchtigkeitsabweisender Schutz.", specs: [["Werkstoff", "Aluzink AZ185"], ["Dicke", "0,8 mm"], ["Verbindung", "Längsfalz · Spannband"], ["Korrosivität", "C3 nach EN ISO 12944"]], maker: "Wickeder Westfalenstahl · Galfan" },
+      pipe: { label: "Träger", name: "Stahlrohr", value: "DN 100, ⌀ 114,3", desc: "Nahtloses Präzisionsstahlrohr für Heizungs- und Warmwasseranwendungen mit geschweissten Verbindungen.", specs: [["Werkstoff", "S235JR, 1.0038"], ["Norm", "EN 10220 / EN 10216-2"], ["Abmessung", "⌀ 114,3 × 3,6 mm"], ["Verbindung", "WIG-Schweissmuffe"]], maker: "Mannesmann Line Pipe, Salzgitter" },
+      insul: { label: "Dämmstoff", name: "Mineralwolle", value: "60 mm, λ 0.035", desc: "Mineralwolle-Rohrschale für die Wärmedämmung von Heizungs- und Warmwasserleitungen.", specs: [["Dichte", "100 kg/m³"], ["λ bei 50 °C", "0.035 W/mK"], ["Temp. max.", "640 °C"], ["Brandklasse", "A1 nach EN 13501-1"]], maker: "Rockwool ProRox PS 960" },
+      mantle: { label: "Mantel", name: "Aluzink-Mantel", value: "0,8 mm", desc: "Aluzink-Blechmantel als mechanischer und feuchtigkeitsabweisender Schutz.", specs: [["Werkstoff", "Aluzink AZ185"], ["Dicke", "0,8 mm"], ["Verbindung", "Längsfalz, Spannband"], ["Korrosivität", "C3 nach EN ISO 12944"]], maker: "Wickeder Westfalenstahl, Galfan" },
     },
     perf: { label: "Leistung", name: "Verlustreduktion", value: "−68 %", specs: [["q̇ ungedämmt", "94 W/m"], ["q̇ gedämmt", "30 W/m"], ["Reduktion", "−68 %"], ["Amortisation", "≈ 2,4 Jahre"]] },
   },
   cold: {
-    label: "Kälte", name: "Kältedämmung", code: "TYP-K · SIA 380/1", accent: "#3d8fdc", field: -1,
+    label: "Kälte", name: "Kältedämmung", code: "SIA 380/1", accent: "#3d8fdc", field: -1,
     claim: "Kälte auch.", mid: ["Innen 6 °C.", "Aussen trocken."],
     layers: {
       medium: { label: "Medium", name: "Kaltwasser", value: "6 °C", desc: "Kaltwasser für Klima- und Prozesskälteanlagen, geschlossener Kreislauf mit Frostschutz.", specs: [["Vorlauf / Rücklauf", "6 °C / 12 °C"], ["Betriebsdruck", "PN 10"], ["Frostschutz", "Glykol 25 %"], ["Volumenstrom", "ca. 0,7 m³/h"]] },
-      pipe: { label: "Träger", name: "Kupferrohr", value: "⌀ 28 × 1,5", desc: "Kupferrohr für Klima- und Kältetechnik, hartgelötete Pressverbindung mit Lötfitting.", specs: [["Werkstoff", "Cu-DHP · CW024A"], ["Norm", "EN 1057"], ["Abmessung", "⌀ 28 × 1,5 mm"], ["Verbindung", "Hartgelötet · Pressfitting"]], maker: "KME Germany · WICU" },
-      insul: { label: "Dämmstoff", name: "Armaflex AC", value: "32 mm · μ ≥ 10 000", desc: "Synthesekautschuk-Dämmung mit hoher Wasserdampfdiffusionsdichte zur Kondensatvermeidung.", specs: [["Werkstoff", "FEF (Elastomer)"], ["λ bei 0 °C", "0.033 W/mK"], ["μ-Wert", "≥ 10 000"], ["Brandklasse", "B/BL-s3,d0"]], maker: "Armacell · Armaflex AC" },
-      mantle: { label: "Mantel", name: "Dampfsperre", value: "PVC · 0,5 mm", desc: "Selbstklebende PVC-Dampfsperre, schliesst Fugen und Stossbereiche kondensatdicht ab.", specs: [["Werkstoff", "PVC, weichmacherfrei"], ["Dicke", "0,5 mm"], ["Verbindung", "Selbstklebebahn 50 mm"], ["sd-Wert", "> 1500 m"]], maker: "Armacell · Arma-Chek Silver" },
+      pipe: { label: "Träger", name: "Kupferrohr", value: "⌀ 28 × 1,5", desc: "Kupferrohr für Klima- und Kältetechnik, hartgelötete Pressverbindung mit Lötfitting.", specs: [["Werkstoff", "Cu-DHP, CW024A"], ["Norm", "EN 1057"], ["Abmessung", "⌀ 28 × 1,5 mm"], ["Verbindung", "Hartgelötet, Pressfitting"]], maker: "KME Germany, WICU" },
+      insul: { label: "Dämmstoff", name: "Armaflex AC", value: "32 mm, μ ≥ 10 000", desc: "Synthesekautschuk-Dämmung mit hoher Wasserdampfdiffusionsdichte zur Kondensatvermeidung.", specs: [["Werkstoff", "FEF (Elastomer)"], ["λ bei 0 °C", "0.033 W/mK"], ["μ-Wert", "≥ 10 000"], ["Brandklasse", "B/BL-s3,d0"]], maker: "Armacell, Armaflex AC" },
+      mantle: { label: "Mantel", name: "Dampfsperre", value: "PVC, 0,5 mm", desc: "Selbstklebende PVC-Dampfsperre, schliesst Fugen und Stossbereiche kondensatdicht ab.", specs: [["Werkstoff", "PVC, weichmacherfrei"], ["Dicke", "0,5 mm"], ["Verbindung", "Selbstklebebahn 50 mm"], ["sd-Wert", "> 1500 m"]], maker: "Armacell, Arma-Chek Silver" },
     },
-    perf: { label: "Leistung", name: "Kondensat", value: "0 g/m²·h", specs: [["Raumlufttemperatur", "26 °C"], ["Rel. Luftfeuchte", "65 %"], ["Taupunkt", "18,8 °C"], ["Oberflächentemp.", "20,4 °C"]] },
+    perf: { label: "Leistung", name: "Kondensat", value: "0 g/m²h", specs: [["Raumlufttemperatur", "26 °C"], ["Rel. Luftfeuchte", "65 %"], ["Taupunkt", "18,8 °C"], ["Oberflächentemp.", "20,4 °C"]] },
   },
   sound: {
-    label: "Schall", name: "Schalldämmung", code: "TYP-S · DIN 4109", accent: "#20b4b6", field: 0,
+    label: "Schall", name: "Schalldämmung", code: "DIN 4109", accent: "#20b4b6", field: 0,
     claim: "Lärm bleibt draussen.", mid: ["Innen 47 dB.", "Aussen 19 dB."],
     layers: {
       medium: { label: "Medium", name: "Abwasser", value: "4,5 l/s", desc: "Schmutz- und Abwasser in Fallleitungen, Geräuschanregung durch Aufprall und Strömungsturbulenz.", specs: [["Durchfluss", "Q = 4,5 l/s"], ["Füllgrad", "h/d = 0,5"], ["Strömung", "halbgefüllt"], ["Anschluss", "DN 100"]] },
-      pipe: { label: "Träger", name: "Gussrohr SML", value: "DN 100 · 4,0 mm", desc: "Gussrohr im SML-System mit Rapid-Verbindern, hohe Eigenmasse dämpft Körperschall.", specs: [["Werkstoff", "Grauguss EN-GJL-150"], ["Norm", "EN 877"], ["Wandstärke", "4,0 mm"], ["Verbindung", "Rapid-Schelle 1.4301"]], maker: "Düker · SML" },
-      insul: { label: "Dämmstoff", name: "Schwerfolie + MiWo", value: "25 mm · 7 kg/m²", desc: "Schwerfolie auf Mineralwolle-Trägermatte: ein Masse-Feder-System für Luft- und Körperschall.", specs: [["Flächenmasse m″", "7 kg/m²"], ["Dicke (gesamt)", "25 mm"], ["Werkstoff", "PE-Schwerfolie + MiWo"], ["Rw (Konstruktion)", "≥ 28 dB"]], maker: "Isover · Akusto Wave 50" },
-      mantle: { label: "Mantel", name: "MiWo-Bandage", value: "50 mm", desc: "Mineralwolle-Bandage als entkoppelnde äussere Lage zur Reduktion der Abstrahlung.", specs: [["Werkstoff", "Steinwolle"], ["Dicke", "50 mm"], ["Dichte", "40 kg/m³"], ["Fixierung", "Bindedraht · Klebeband"]], maker: "Rockwool · Klimarock" },
+      pipe: { label: "Träger", name: "Gussrohr SML", value: "DN 100, 4,0 mm", desc: "Gussrohr im SML-System mit Rapid-Verbindern, hohe Eigenmasse dämpft Körperschall.", specs: [["Werkstoff", "Grauguss EN-GJL-150"], ["Norm", "EN 877"], ["Wandstärke", "4,0 mm"], ["Verbindung", "Rapid-Schelle 1.4301"]], maker: "Düker, SML" },
+      insul: { label: "Dämmstoff", name: "Schwerfolie + MiWo", value: "25 mm, 7 kg/m²", desc: "Schwerfolie auf Mineralwolle-Trägermatte: ein Masse-Feder-System für Luft- und Körperschall.", specs: [["Flächenmasse m″", "7 kg/m²"], ["Dicke (gesamt)", "25 mm"], ["Werkstoff", "PE-Schwerfolie + MiWo"], ["Rw (Konstruktion)", "≥ 28 dB"]], maker: "Isover, Akusto Wave 50" },
+      mantle: { label: "Mantel", name: "MiWo-Bandage", value: "50 mm", desc: "Mineralwolle-Bandage als entkoppelnde äussere Lage zur Reduktion der Abstrahlung.", specs: [["Werkstoff", "Steinwolle"], ["Dicke", "50 mm"], ["Dichte", "40 kg/m³"], ["Fixierung", "Bindedraht, Klebeband"]], maker: "Rockwool, Klimarock" },
     },
     perf: { label: "Leistung", name: "Schallreduktion", value: "−28 dB(A)", specs: [["Lp ungedämmt", "47 dB(A)"], ["Lp gedämmt", "19 dB(A)"], ["Reduktion ΔL", "−28 dB(A)"], ["Prüfnorm", "EN 14366"]] },
   },
@@ -87,10 +87,10 @@ export const TEAM = [
 
 // Real site photos (photos/, spring 2026). Captions describe what is visible; refine them with Roger.
 export const JOURNAL = [
-  { img: "real-zentrale", date: "21.05.2026", name: "Kälteverteilung Technikzentrale", what: "Elastomer · Kälte" },
-  { img: "real-bogen", date: "06.05.2026", name: "Bogen und Abgang, sauber gestossen", what: "Formteile · Kälte" },
-  { img: "real-steig", date: "29.04.2026", name: "Steigzone mit Armaturen", what: "Ventilkappen · Kälte" },
-  { img: "real-pumpe", date: "13.05.2026", name: "Pumpengruppe bis an den Motor", what: "Pumpe · Kondensatschutz" },
-  { img: "real-tauscher", date: "04.06.2026", name: "Plattentauscher mit Haube", what: "Haube · Anschlüsse" },
-  { img: "real-decke", date: "29.04.2026", name: "Deckenverteilung", what: "Elastomer · Absperrungen" },
+  { img: "real-zentrale", date: "21.05.2026", name: "Kälteverteilung Technikzentrale", what: "Elastomer, Kälte" },
+  { img: "real-bogen", date: "06.05.2026", name: "Bogen und Abgang, sauber gestossen", what: "Formteile, Kälte" },
+  { img: "real-steig", date: "29.04.2026", name: "Steigzone mit Armaturen", what: "Ventilkappen, Kälte" },
+  { img: "real-pumpe", date: "13.05.2026", name: "Pumpengruppe bis an den Motor", what: "Pumpe, Kondensatschutz" },
+  { img: "real-tauscher", date: "04.06.2026", name: "Plattentauscher mit Haube", what: "Haube, Anschlüsse" },
+  { img: "real-decke", date: "29.04.2026", name: "Deckenverteilung", what: "Elastomer, Absperrungen" },
 ];

@@ -1,6 +1,7 @@
 ---
 import { readFileSync } from "node:fs";
 import "../styles/site.css";
+import Seo from "../components/Seo.astro";
 import { CONTACT as C, MODES, SERVICES, STEPS, TEAM, JOURNAL } from "../data/content.js";
 
 const root = process.cwd();
@@ -37,7 +38,7 @@ const jsonLd = {
   employee: TEAM.map((t) => ({ "@type": "Person", name: t.name })),
   hasOfferCatalog: { "@type": "OfferCatalog", name: "Dämmungen", itemListElement: SERVICES.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: `${s.name}dämmung`, description: s.lead } })) },
 };
-const title = "Widmer Dämmungen | Wärme · Kälte · Schall · Hägendorf SO";
+const title = "Widmer Dämmungen: Wärme-, Kälte- und Schalldämmung in Hägendorf SO";
 const description = "Wärme-, Kälte- und Schalldämmungen für die Haustechnik. Berechnet, geplant, montiert. Aus Hägendorf SO für die ganze Deutschschweiz.";
 ---
 <!doctype html>
@@ -46,18 +47,7 @@ const description = "Wärme-, Kälte- und Schalldämmungen für die Haustechnik.
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#061923" />
-  <title>{title}</title>
-  <meta name="description" content={description} />
-  <link rel="canonical" href={at("/")} />
-  <meta property="og:type" content="website" />
-  <meta property="og:locale" content="de_CH" />
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
-  <meta property="og:image" content={at("og.jpg")} />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" href="assets/logo/logo_standalone.svg" type="image/svg+xml" />
+  <Seo title={title} description={description} />
   <link rel="preload" href="assets/fonts/HiBlk.woff2" as="font" type="font/woff2" crossorigin />
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <script is:inline>
@@ -86,7 +76,7 @@ const description = "Wärme-, Kälte- und Schalldämmungen für die Haustechnik.
     <path class="m-warm" d={markPaths[1]} />
     <path class="m-wave" d={markPaths[3]} />
   </svg>
-  <p class="splash-read mono"><span>Widmer Dämmungen</span><span>Wärme · Kälte · Schall</span></p>
+  <p class="splash-read mono"><span>Widmer Dämmungen</span><span>Wärme, Kälte, Schall</span></p>
 </div>
 <script is:inline>
   // Heat leaving the mark: isotherm rings run outward and settle, drawn in plain WebGL before any module loads.
@@ -171,7 +161,7 @@ const description = "Wärme-, Kälte- und Schalldämmungen für die Haustechnik.
       <p class="readout mono" id="readout" aria-hidden="true"><span class="ro-k">T</span><b id="ro-v">80,0 °C</b><span class="ro-u" id="ro-u">am Medium</span></p>
 
       <div class="hero-copy">
-        <p class="kicker mono" data-in="1"><span class="dot"></span>Dämmtechnik · Hägendorf SO</p>
+        <p class="kicker mono" data-in="1">Dämmtechnik aus Hägendorf SO</p>
         <h1 id="h1" class="display" data-in="2"><span class="h1a">Hält</span> <span class="h1b">dicht.</span></h1>
         <p class="lead" data-in="3">Wärme-, Kälte- und Schalldämmungen für die Haustechnik. Berechnet, geplant, montiert.</p>
         <div class="modes" role="radiogroup" aria-label="Dämmungstyp" data-in="4">
@@ -191,7 +181,7 @@ const description = "Wärme-, Kälte- und Schalldämmungen für die Haustechnik.
         <p class="display"><span id="mid-a">{MODES.warm.mid[0]}</span><em id="mid-b">{MODES.warm.mid[1]}</em></p>
       </div>
       <div class="stage-copy" id="schnitt" aria-live="polite">
-        <p class="kicker mono">Schnitt A–A · <span id="mode-code">{MODES.warm.code}</span></p>
+        <p class="kicker mono">Schnitt A-A nach <span id="mode-code">{MODES.warm.code}</span></p>
         <h2 class="display">Schicht <em>für</em> Schicht.</h2>
         <p class="sub" id="mode-claim">{MODES.warm.claim} Tippen Sie auf eine Schicht für das Datenblatt.</p>
       </div>
@@ -211,8 +201,8 @@ const description = "Wärme-, Kälte- und Schalldämmungen für die Haustechnik.
   </section>
 
   <section class="marquee" aria-label="Kennzahlen">
-    <div class="mq mq-a" aria-hidden="true"><div class="mq-in display">{[0, 1].map(() => <span>Wärme bleibt drin <i>·</i> Kälte auch <i>·</i> Lärm bleibt draussen <i>·</i> </span>)}</div></div>
-    <div class="mq mq-b mono" aria-hidden="true"><div class="mq-in">{[0, 1].map(() => <span>−68 % Wärmeverlust ✦ 0 g/m²·h Kondensat ✦ −28 dB(A) ✦ 4,2 km Fernwärme DN 300 ✦ 100+ Anlagen in drei Jahren ✦ Offerte innert 10 Arbeitstagen ✦ </span>)}</div></div>
+    <div class="mq mq-a" aria-hidden="true"><div class="mq-in display">{[0, 1].map(() => <span>Wärme bleibt drin<i>.</i> Kälte auch<i>.</i> Lärm bleibt draussen<i>.</i> </span>)}</div></div>
+    <div class="mq mq-b mono" aria-hidden="true"><div class="mq-in">{[0, 1].map(() => <span>−68 % Wärmeverlust<i>.</i> 0 g/m²h Kondensat<i>.</i> −28 dB(A)<i>.</i> 100+ Anlagen in drei Jahren<i>.</i> Offerte innert 10 Arbeitstagen<i>.</i> </span>)}</div></div>
     <p class="sr-only">Minus 68 Prozent Wärmeverlust, kein Kondensat, minus 28 Dezibel, über 100 Anlagen in drei Jahren, Offerte innert zehn Arbeitstagen.</p>
   </section>
 
@@ -239,7 +229,7 @@ const description = "Wärme-, Kälte- und Schalldämmungen für die Haustechnik.
                   <p class="rb-lead">{s.lead}</p>
                   <ul class="items">{s.items.map((x) => <li>{x}</li>)}</ul>
                   <div class="rb-foot">
-                    <p class="rb-norms"><span class="mono">Normen</span>{s.norms.join(" · ")}</p>
+                    <p class="rb-norms"><span class="mono">Normen</span>{s.norms.join(", ")}</p>
                     <a class="btn sticker mag" href="#kontakt">Offerte für {s.name}<svg class="ic"><use href="#i-arrow" /></svg></a>
                   </div>
                 </div>
@@ -254,7 +244,7 @@ const description = "Wärme-, Kälte- und Schalldämmungen für die Haustechnik.
 
   <section class="journal" id="baustelle" aria-labelledby="h-j">
     <div class="wrap jr-head">
-      <p class="kicker mono"><span class="dot"></span>Baustellen-Journal · Frühling 2026</p>
+      <p class="kicker mono">Baustellen-Journal, Frühling 2026</p>
       <h2 id="h-j" class="display split">Echt <em>gedämmt.</em></h2>
       <p class="sub">Keine Stockfotos. So sieht es aus, wenn wir eine Zentrale übergeben.</p>
     </div>
@@ -271,7 +261,7 @@ const description = "Wärme-, Kälte- und Schalldämmungen für die Haustechnik.
 
   <section class="thermal" id="waermebild" aria-labelledby="h-w">
     <div class="wrap th-head">
-      <p class="kicker mono">Wärmebild · unsere Zentrale vom 21. Mai</p>
+      <p class="kicker mono">Wärmebild unserer Zentrale vom 21. Mai</p>
       <h2 id="h-w" class="display split">Was Sie nicht sehen, <em>zahlen Sie.</em></h2>
       <p class="sub">Eine ungedämmte Leitung DN 100 verliert 94 Watt pro Meter, jede Stunde, das ganze Jahr. Fahren Sie über das Bild: so würde diese Zentrale ohne Dämmung strahlen.</p>
     </div>
@@ -279,7 +269,7 @@ const description = "Wärme-, Kälte- und Schalldämmungen für die Haustechnik.
       <img class="scope-img" src={img("real-zentrale")} alt="Gedämmte Kälteverteilung in einer Technikzentrale" loading="lazy" decoding="async" width="1600" height="1200" />
       <canvas class="scope-gl" aria-hidden="true"></canvas>
       <div class="split-ui" aria-hidden="true"><span class="mono s-l">Ohne Dämmung</span><span class="mono s-r">Mit Dämmung</span><i class="split-line"></i></div>
-      <p class="scope-read mono" id="scope-read" aria-hidden="true">—</p>
+      <p class="scope-read mono" id="scope-read" aria-hidden="true"></p>
       <div class="scale mono" aria-hidden="true"><span>18 °C</span><i></i><span>82 °C</span></div>
       <button class="sticker scope-lock mag" type="button" id="scope-lock" aria-pressed="false"><svg class="ic"><use href="#i-scan" /></svg><span>Wärmebild fixieren</span></button>
     </div>
@@ -293,7 +283,7 @@ const description = "Wärme-, Kälte- und Schalldämmungen für die Haustechnik.
   <section class="person" id="team" aria-labelledby="h-d">
     <canvas class="iso" id="iso-person" aria-hidden="true"></canvas>
     <div class="ps-stage" id="ps-stage">
-      <p class="kicker mono wrap">Die Equipe · drei Leute, ein Standard</p>
+      <p class="kicker mono wrap">Die Equipe: drei Leute, ein Standard</p>
       <h2 id="h-d" class="ps-name display" aria-live="polite"><span id="ps-name">{TEAM[0].name}</span></h2>
       <div class="ps-fig" id="ps-fig">
         {TEAM.map((t, i) => <img class="ps-img" data-id={t.id} src={img(`team-${t.id}`)} alt={`${t.name}, Widmer Dämmungen`} width="820" height="912" loading="lazy" decoding="async" aria-hidden={i ? "true" : "false"} data-on={i ? undefined : ""} />)}
@@ -312,7 +302,7 @@ const description = "Wärme-, Kälte- und Schalldämmungen für die Haustechnik.
         <div><dt class="mono">Einsatzgebiet</dt><dd>{C.areas.join(", ")}</dd></div>
         <div><dt class="mono">Offerte</dt><dd>Verbindlich, innert zehn Arbeitstagen</dd></div>
       </dl>
-      <a class="btn sticker mag" href={C.tel}><svg class="ic"><use href="#i-phone" /></svg>Roger anrufen · {C.phone}</a>
+      <a class="btn sticker mag" href={C.tel}><svg class="ic"><use href="#i-phone" /></svg>Roger anrufen <span class="btn-sub">{C.phone}</span></a>
     </div>
   </section>
 
@@ -336,7 +326,7 @@ const description = "Wärme-, Kälte- und Schalldämmungen für die Haustechnik.
   <section class="contact" id="kontakt" aria-labelledby="h-k">
     <canvas class="iso" id="iso-contact" aria-hidden="true"></canvas>
     <div class="wrap ct">
-      <p class="kicker mono"><span class="dot"></span>Kontakt · Offerte innert 10 Arbeitstagen</p>
+      <p class="kicker mono">Offerte innert 10 Arbeitstagen</p>
       <h2 id="h-k" class="display split">Wir kommen mit Massband und <em>Rechenstift</em> vorbei.</h2>
       <a class="ct-tel display mag" href={C.tel}>{C.phone}</a>
       <div class="ct-grid">
@@ -368,7 +358,7 @@ const description = "Wärme-, Kälte- und Schalldämmungen für die Haustechnik.
   <nav class="menu-nav" aria-label="Seiten">
     <a href="#schnitt">Aufbau</a><a href="#leistungen">Leistungen</a><a href="#waermebild">Wärmebild</a><a href="#baustelle">Baustelle</a><a href="#team">Team</a><a href="#kontakt">Kontakt</a>
   </nav>
-  <div class="menu-foot mono"><a href={C.tel}>{C.phone}</a><a href={`mailto:${C.email}`}>{C.email}</a><span>{C.street} · {C.city}</span></div>
+  <div class="menu-foot mono"><a href={C.tel}>{C.phone}</a><a href={`mailto:${C.email}`}>{C.email}</a><span>{C.street}, {C.city}</span></div>
 </dialog>
 
 <div class="cursor" id="cursor" aria-hidden="true"><i></i><span></span></div>

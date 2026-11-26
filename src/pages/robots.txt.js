@@ -1,0 +1,2 @@
+// robots.txt with the sitemap at the site's own address
+export const GET = ({ site }) => new Response(`User-agent: *\nAllow: /\n\nSitemap: ${new URL("sitemap.xml", site).href}\n`, { headers: { "Content-Type": "text/plain" } });

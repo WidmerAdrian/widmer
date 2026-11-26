@@ -46,8 +46,6 @@ button { font: inherit; color: inherit; letter-spacing: inherit; background: non
 .display { font-family: var(--display); font-weight: 900; letter-spacing: -.02em; line-height: .9; text-wrap: balance; }
 .display em { font-style: normal; font-weight: 400; color: var(--accent); }
 .kicker { display: flex; align-items: center; gap: 10px; color: var(--dim); }
-.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 25%, transparent); animation: pulse 2.4s ease-in-out infinite; }
-@keyframes pulse { 50% { box-shadow: 0 0 0 8px color-mix(in oklab, var(--accent) 0%, transparent); } }
 .sub { max-width: 46ch; text-wrap: pretty; color: var(--dim); font-size: 1.0625rem; }
 
 /* film grain: kills banding in the dark gradients, gives the paper a little tooth */
@@ -533,3 +531,5 @@ html.ready .dial { transition: scale 1.4s var(--spring), opacity .8s; }
 .foot-links a:hover { color: var(--fog); }
 @media (min-width: 960px) { .legal section { grid-template-columns: 240px 1fr; column-gap: 40px; } .legal section > :not(h2) { grid-column: 2; } .legal section h2 { grid-row: 1 / span 9; } .legal dl div { grid-template-columns: 220px 1fr; } }
 html:has(.legal-page) { background: var(--paper); }
+.btn-sub { font-weight: 500; opacity: .72; margin-left: 4px; }
+.mq-b i { font-style: normal; color: var(--accent); padding-right: .6em; }

@@ -411,7 +411,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 function openLayer(k) {
   const m = MODES[mode], l = m.layers[k];
   shBody.innerHTML =
-    `<p class="kicker mono" style="--n:0">${esc(m.name)} · ${esc(l.label)}</p>` +
+    `<p class="kicker mono" style="--n:0">${esc(l.label)} der ${esc(m.name)}</p>` +
     `<h3 class="display" id="sh-title" style="--n:1">${esc(l.name)}</h3>` +
     `<p style="--n:2">${esc(l.desc)}</p>` +
     `<dl class="spec" style="--n:3">${l.specs.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>` +

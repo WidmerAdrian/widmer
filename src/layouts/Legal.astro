@@ -2,11 +2,11 @@
 // A quiet page for legal texts: the site's paper and type, the header mark, no 3D, nothing animated.
 import { readFileSync } from "node:fs";
 import "../styles/site.css";
+import Seo from "../components/Seo.astro";
 const { title, description, path } = Astro.props;
 const wordmark = readFileSync(`${process.cwd()}/public/assets/logo/Logo_Widmer-Daemmungen_POS_querformat.svg`, "utf8")
   .replace(/<\?xml[^>]*>/, "").replace(/<defs>[\s\S]*?<\/defs>/, "").replace(/\s(id|data-name|style|width|height)="[^"]*"/g, "")
   .replace("<svg", '<svg class="wm" aria-hidden="true"');
-const url = new URL(path, Astro.site).href;
 ---
 <!doctype html>
 <html lang="de-CH" data-mode="warm" class="no-splash ready">
@@ -14,11 +14,7 @@ const url = new URL(path, Astro.site).href;
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#ebe8e1" />
-  <title>{title} | Widmer Dämmungen</title>
-  <meta name="description" content={description} />
-  <link rel="canonical" href={url} />
-  <meta name="robots" content="noindex, follow" />
-  <link rel="icon" href="assets/logo/logo_standalone.svg" type="image/svg+xml" />
+  <Seo title={`${title} Widmer Dämmungen`} description={description} path={path} noindex />
 </head>
 <body class="legal-page">
 <header class="legal-top wrap">
@@ -26,7 +22,7 @@ const url = new URL(path, Astro.site).href;
   <a class="legal-back mono" href="./"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>Zur Startseite</a>
 </header>
 <main class="legal wrap">
-  <p class="kicker mono">Widmer Dämmungen GmbH · Rechtliches</p>
+  <p class="kicker mono">Rechtliches</p>
   <h1 class="display">{title}</h1>
   <slot />
 </main>
