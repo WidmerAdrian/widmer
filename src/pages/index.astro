@@ -1,0 +1,379 @@
+---
+import { readFileSync } from "node:fs";
+import "../styles/site.css";
+import { CONTACT as C, MODES, SERVICES, STEPS, TEAM, JOURNAL } from "../data/content.js";
+
+const root = process.cwd();
+// The logo files from the brand package, inlined so CSS can colour them; their own <style> blocks go.
+const svg = (f) => readFileSync(`${root}/public/assets/logo/${f}`, "utf8").replace(/<\?xml[^>]*>/, "").replace(/<defs>[\s\S]*?<\/defs>/, "").replace(/\s(id|data-name|style|width|height)="[^"]*"/g, "");
+const wordmark = svg("Logo_Widmer-Daemmungen_POS_querformat.svg").replace("<svg", '<svg class="wm" aria-hidden="true"');
+const mark = svg("logo_standalone.svg");
+// the four parts of the mark, in file order: cold half, warm half, ring, wave
+const markPaths = [...mark.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]);
+
+// The dial around the pipe: 120 ticks, every tenth one long. Built here, so the first screen needs no script for it.
+const ticks = Array.from({ length: 120 }, (_, i) => {
+  const a = (i / 120) * Math.PI * 2, long = i % 10 === 0, r0 = long ? 404 : 418, r1 = 438;
+  const f = (n) => n.toFixed(1);
+  return `<line x1="${f(Math.cos(a) * r0)}" y1="${f(Math.sin(a) * r0)}" x2="${f(Math.cos(a) * r1)}" y2="${f(Math.sin(a) * r1)}" style="--i:${i}"${long ? ' class="l"' : ""}/>`;
+}).join("");
+const arc = (a0, a1, r) => {
+  const p = (a) => [Math.cos((a * Math.PI) / 180) * r, Math.sin((a * Math.PI) / 180) * r].map((n) => n.toFixed(1)).join(" ");
+  return `M${p(a0)} A${r} ${r} 0 0 1 ${p(a1)}`;
+};
+// the pipe section in the same units as the 3D model (mantle 1.05 → 300)
+const S = 300 / 1.05;
+const sec = { mantle: 300, insul: 1.0 * S, pipe: 0.5 * S, medium: 0.42 * S };
+
+const img = (n) => `assets/img/${n}.webp`;
+const LAYERS = ["mantle", "insul", "pipe", "medium"];
+const at = (p) => new URL(p, Astro.site).href;
+const jsonLd = {
+  "@context": "https://schema.org", "@type": "LocalBusiness", "@id": at("/#firma"),
+  name: C.company, description: "Wärme-, Kälte- und Schalldämmungen für die Haustechnik. Berechnung, Planung und Montage aus einer Hand.",
+  url: at("/"), logo: at("assets/logo/Logo_Widmer-Daemmungen_POS_querformat.svg"), telephone: "+41793302308", email: C.email, foundingDate: "2025",
+  address: { "@type": "PostalAddress", streetAddress: C.street, postalCode: "4614", addressLocality: "Hägendorf", addressRegion: "SO", addressCountry: "CH" },
+  areaServed: C.areas.map((name) => ({ "@type": "AdministrativeArea", name })),
+  employee: TEAM.map((t) => ({ "@type": "Person", name: t.name })),
+  hasOfferCatalog: { "@type": "OfferCatalog", name: "Dämmungen", itemListElement: SERVICES.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: `${s.name}dämmung`, description: s.lead } })) },
+};
+const title = "Widmer Dämmungen | Wärme · Kälte · Schall · Hägendorf SO";
+const description = "Wärme-, Kälte- und Schalldämmungen für die Haustechnik. Berechnet, geplant, montiert. Aus Hägendorf SO für die ganze Deutschschweiz.";
+---
+<!doctype html>
+<html lang="de-CH" data-mode="warm">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#061923" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={at("/")} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="de_CH" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={at("og.jpg")} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="assets/logo/logo_standalone.svg" type="image/svg+xml" />
+  <link rel="preload" href="assets/fonts/HiBlk.woff2" as="font" type="font/woff2" crossorigin />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <script is:inline>
+    // decided before first paint: splash only once per visit and never with reduced motion
+    try { if (sessionStorage.getItem("wd-seen") || matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("no-splash"); sessionStorage.setItem("wd-seen", "1"); } catch { }
+  </script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+  <symbol id="i-ne" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" /></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" /></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 6 9-6" /></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 12h8" /></symbol>
+</svg>
+
+<!-- splash: the mark assembles (cold half, warm half, ring, wave), heat runs out of it, then it flies into the header -->
+<div class="splash" aria-hidden="true">
+  <canvas class="splash-gl"></canvas>
+  <svg class="splash-mark" viewBox="81.12 0 120.77 119.91">
+    <path class="m-ring" d={markPaths[2]} />
+    <path class="m-cold" d={markPaths[0]} />
+    <path class="m-warm" d={markPaths[1]} />
+    <path class="m-wave" d={markPaths[3]} />
+  </svg>
+  <p class="splash-read mono"><span>Widmer Dämmungen</span><span>Wärme · Kälte · Schall</span></p>
+</div>
+<script is:inline>
+  // Heat leaving the mark: isotherm rings run outward and settle, drawn in plain WebGL before any module loads.
+  (() => {
+    const c = document.querySelector(".splash-gl");
+    if (!c || document.documentElement.classList.contains("no-splash")) return;
+    const gl = c.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false });
+    if (!gl) return;
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    const p = gl.createProgram();
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, "#version 300 es\nin vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }"));
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `#version 300 es
+      precision highp float; out vec4 o;
+      uniform vec2 res; uniform float t, r0;
+      void main() {
+        vec2 q = (gl_FragCoord.xy - res * .5) / res.y; float r = length(q);
+        float a = atan(q.y, q.x);
+        // isotherm rings run outward from the mark, wobbling a little like warm air
+        float x = max(r - r0, 0.) + .006 * sin(a * 6. + t * 2.5) + .004 * sin(a * 11. - t * 1.7);
+        float v = x * 34. - t * 4.2;
+        float w = fwidth(v), d = abs(fract(v) - .5);
+        float line = 1. - smoothstep(.5 - w * 1.4, .5 - w * .2, d);
+        float front = t * .42;                                    // how far the heat has come
+        float env = smoothstep(front, front - .08, x) * exp(-x * 3.2) * smoothstep(0., .02, x);
+        float fade = smoothstep(2.6, 1.6, t);
+        vec3 warm = vec3(.92, .36, .34), teal = vec3(.13, .71, .71);
+        vec3 col = mix(teal, warm, exp(-x * 6.));
+        float al = (1. - line) * env * .7 * fade;
+        o = vec4(col * al, al);
+      }`));
+    gl.linkProgram(p); gl.useProgram(p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const U = (n) => gl.getUniformLocation(p, n), dpr = Math.min(devicePixelRatio, 2);
+    const W = c.width = Math.round(innerWidth * dpr), H = c.height = Math.round(innerHeight * dpr);
+    gl.viewport(0, 0, W, H); gl.uniform2f(U("res"), W, H); gl.uniform1f(U("r0"), 60 / innerHeight);
+    const t0 = performance.now() + 900; // starts once the mark is together
+    const frame = (now) => {
+      const t = Math.max(0, (now - t0) / 1000);
+      if (!c.isConnected || t > 2.7) return;
+      gl.uniform1f(U("t"), t); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  })();
+</script>
+
+<header class="top" id="topbar">
+  <a class="brand" id="brand" href="#top" aria-label="Widmer Dämmungen, zum Seitenanfang"><Fragment set:html={wordmark} /></a>
+  <nav class="top-nav" aria-label="Hauptnavigation">
+    <a href="#schnitt">Aufbau</a><a href="#leistungen">Leistungen</a><a href="#baustelle">Baustelle</a><a href="#team">Team</a><a href="#kontakt">Kontakt</a>
+  </nav>
+  <a class="sticker mag top-call" href={C.tel}><svg class="ic"><use href="#i-phone" /></svg><span>Anrufen</span></a>
+  <button class="menu-btn mag" type="button" id="menu-open" aria-haspopup="dialog" aria-controls="menu"><span>Menü</span><i aria-hidden="true"></i></button>
+</header>
+
+<main>
+  <!-- One pinned stage: the hero, then the pipe turns, opens up layer by layer and becomes a drawing. -->
+  <section class="stage" id="top" aria-labelledby="h1" style="--p:0">
+    <div class="pin">
+      <div class="hero-photo" aria-hidden="true"><img src="assets/img/hero-bg.webp" alt="" width="1000" height="750" decoding="async" /></div>
+      <div class="grid-lines" aria-hidden="true"></div>
+      <canvas class="iso" id="iso-hero" aria-hidden="true"></canvas>
+      <canvas class="pipe-gl" id="pipe-gl" aria-hidden="true"></canvas>
+      <svg class="dial" id="dial" viewBox="-500 -500 1000 1000" aria-hidden="true">
+        <defs>
+          <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="14" /></pattern>
+          <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9" /></filter>
+        </defs>
+        <g class="arcs">
+          <path class="arc arc-cold" d={arc(150, 268, 472)} /><path class="arc arc-warm" d={arc(272, 388, 472)} /><path class="arc arc-sound" d={arc(32, 146, 472)} />
+          <g filter="url(#glow)" class="arcs-glow"><path class="arc arc-cold" d={arc(150, 268, 472)} /><path class="arc arc-warm" d={arc(272, 388, 472)} /><path class="arc arc-sound" d={arc(32, 146, 472)} /></g>
+        </g>
+        <g class="ticks" set:html={ticks} />
+        <g class="needle"><line x1="0" y1="-378" x2="0" y2="-446" /><circle cy="-460" r="6" /></g>
+        <g class="section" id="poster">
+          <circle class="s-mantle" r={sec.mantle} /><circle class="s-insul" r={sec.insul} /><circle class="s-hatch" r={sec.insul} fill="url(#hatch)" />
+          <circle class="s-pipe" r={sec.pipe} /><circle class="s-medium" r={sec.medium} />
+        </g>
+      </svg>
+      <p class="readout mono" id="readout" aria-hidden="true"><span class="ro-k">T</span><b id="ro-v">80,0 °C</b><span class="ro-u" id="ro-u">am Medium</span></p>
+
+      <div class="hero-copy">
+        <p class="kicker mono" data-in="1"><span class="dot"></span>Dämmtechnik · Hägendorf SO</p>
+        <h1 id="h1" class="display" data-in="2"><span class="h1a">Hält</span> <span class="h1b">dicht.</span></h1>
+        <p class="lead" data-in="3">Wärme-, Kälte- und Schalldämmungen für die Haustechnik. Berechnet, geplant, montiert.</p>
+        <div class="modes" role="radiogroup" aria-label="Dämmungstyp" data-in="4">
+          {Object.entries(MODES).map(([k, m], i) => (
+            <button type="button" role="radio" aria-checked={i === 0 ? "true" : "false"} data-mode={k} style={`--c:${m.accent}`}><i></i>{m.label}</button>
+          ))}
+          <span class="modes-pill" aria-hidden="true"></span>
+        </div>
+        <div class="hero-cta" data-in="5">
+          <a class="btn sticker mag" href="#kontakt">Offerte anfragen<svg class="ic"><use href="#i-arrow" /></svg></a>
+          <a class="btn ghost mag" href="#schnitt">Aufbau ansehen</a>
+        </div>
+      </div>
+
+      <div class="stage-mid" aria-hidden="true">
+        <p class="kicker mono">Detailschnitt</p>
+        <p class="display"><span id="mid-a">{MODES.warm.mid[0]}</span><em id="mid-b">{MODES.warm.mid[1]}</em></p>
+      </div>
+      <div class="stage-copy" id="schnitt" aria-live="polite">
+        <p class="kicker mono">Schnitt A–A · <span id="mode-code">{MODES.warm.code}</span></p>
+        <h2 class="display">Schicht <em>für</em> Schicht.</h2>
+        <p class="sub" id="mode-claim">{MODES.warm.claim} Tippen Sie auf eine Schicht für das Datenblatt.</p>
+      </div>
+      <div class="perf" id="perf"><span class="mono">{MODES.warm.perf.label}</span><b class="display" id="perf-v">{MODES.warm.perf.value}</b><span id="perf-n">{MODES.warm.perf.name}</span></div>
+
+      <svg class="leaders" id="leaders" aria-hidden="true">{LAYERS.map((k) => <polyline data-k={k} points="" />)}{LAYERS.map((k) => <circle data-k={k} r="3.5" />)}</svg>
+      <ol class="labels" id="labels">
+        {LAYERS.map((k, i) => {
+          const l = MODES.warm.layers[k];
+          return <li data-k={k} style={`--n:${i}`}><button type="button" data-layer={k}><span class="mono lbl">{l.label}</span><b>{l.name}</b><span class="mono val">{l.value}</span></button></li>;
+        })}
+      </ol>
+
+      <div class="ruler" aria-hidden="true"><div class="ruler-ticks"></div><i class="ruler-mark"></i></div>
+      <a class="scroll-hint mono" href="#schnitt" aria-label="Weiter zum Aufbau"><span>Scrollen</span><i></i></a>
+    </div>
+  </section>
+
+  <section class="marquee" aria-label="Kennzahlen">
+    <div class="mq mq-a" aria-hidden="true"><div class="mq-in display">{[0, 1].map(() => <span>Wärme bleibt drin <i>·</i> Kälte auch <i>·</i> Lärm bleibt draussen <i>·</i> </span>)}</div></div>
+    <div class="mq mq-b mono" aria-hidden="true"><div class="mq-in">{[0, 1].map(() => <span>−68 % Wärmeverlust ✦ 0 g/m²·h Kondensat ✦ −28 dB(A) ✦ 4,2 km Fernwärme DN 300 ✦ 100+ Anlagen in drei Jahren ✦ Offerte innert 10 Arbeitstagen ✦ </span>)}</div></div>
+    <p class="sr-only">Minus 68 Prozent Wärmeverlust, kein Kondensat, minus 28 Dezibel, über 100 Anlagen in drei Jahren, Offerte innert zehn Arbeitstagen.</p>
+  </section>
+
+  <section class="services paper" id="leistungen" aria-labelledby="h-l" data-theme="light">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="kicker mono">Leistungen</p>
+        <h2 id="h-l" class="display split">Was wir <em>dämmen.</em></h2>
+        <p class="sub">Von der Heizzentrale bis aufs Dach. Wir berechnen, planen und montieren, alles aus einer Hand.</p>
+      </header>
+      <ul class="rows">
+        {SERVICES.map((s) => (
+          <li class="row" style={`--tone:${s.tone}`} data-img={img(s.img)}>
+            <details>
+              <summary data-cursor="Öffnen">
+                <span class="display nm">{s.name}</span><span class="tg">{s.tag}</span><span class="pl" aria-hidden="true"><svg class="ic"><use href="#i-plus" /></svg></span>
+              </summary>
+              <div class="row-body">
+                <figure class="rb-fig">
+                  <img src={img(s.img)} alt="" loading="lazy" decoding="async" width="1200" height="1600" />
+                  <figcaption class="mono"><i></i>{s.tag}</figcaption>
+                </figure>
+                <div class="row-txt">
+                  <p class="rb-lead">{s.lead}</p>
+                  <ul class="items">{s.items.map((x) => <li>{x}</li>)}</ul>
+                  <div class="rb-foot">
+                    <p class="rb-norms"><span class="mono">Normen</span>{s.norms.join(" · ")}</p>
+                    <a class="btn sticker mag" href="#kontakt">Offerte für {s.name}<svg class="ic"><use href="#i-arrow" /></svg></a>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="peek" id="peek" aria-hidden="true"><img alt="" /></div>
+  </section>
+
+  <section class="journal" id="baustelle" aria-labelledby="h-j">
+    <div class="wrap jr-head">
+      <p class="kicker mono"><span class="dot"></span>Baustellen-Journal · Frühling 2026</p>
+      <h2 id="h-j" class="display split">Echt <em>gedämmt.</em></h2>
+      <p class="sub">Keine Stockfotos. So sieht es aus, wenn wir eine Zentrale übergeben.</p>
+    </div>
+    <div class="strip" id="strip" data-cursor="Ziehen" tabindex="0" aria-label="Fotos von der Baustelle, seitlich scrollbar">
+      {JOURNAL.map((j, i) => (
+        <figure class="shot" style={`--i:${i}`}>
+          <div class="shot-img"><img src={img(j.img)} alt={j.name} loading="lazy" decoding="async" width="1200" height="1600" draggable="false" /><span class="stamp">{j.date.replaceAll(".", " ")}</span></div>
+          <figcaption><span class="mono">{j.what}</span><b>{j.name}</b></figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="wrap jr-foot mono" aria-hidden="true"><span class="jr-bar"><i id="jr-prog"></i></span><span>Ziehen oder wischen</span></div>
+  </section>
+
+  <section class="thermal" id="waermebild" aria-labelledby="h-w">
+    <div class="wrap th-head">
+      <p class="kicker mono">Wärmebild · unsere Zentrale vom 21. Mai</p>
+      <h2 id="h-w" class="display split">Was Sie nicht sehen, <em>zahlen Sie.</em></h2>
+      <p class="sub">Eine ungedämmte Leitung DN 100 verliert 94 Watt pro Meter, jede Stunde, das ganze Jahr. Fahren Sie über das Bild: so würde diese Zentrale ohne Dämmung strahlen.</p>
+    </div>
+    <div class="scope" id="scope" data-photo={img("real-zentrale")} data-cursor="Scannen">
+      <img class="scope-img" src={img("real-zentrale")} alt="Gedämmte Kälteverteilung in einer Technikzentrale" loading="lazy" decoding="async" width="1600" height="1200" />
+      <canvas class="scope-gl" aria-hidden="true"></canvas>
+      <div class="split-ui" aria-hidden="true"><span class="mono s-l">Ohne Dämmung</span><span class="mono s-r">Mit Dämmung</span><i class="split-line"></i></div>
+      <p class="scope-read mono" id="scope-read" aria-hidden="true">—</p>
+      <div class="scale mono" aria-hidden="true"><span>18 °C</span><i></i><span>82 °C</span></div>
+      <button class="sticker scope-lock mag" type="button" id="scope-lock" aria-pressed="false"><svg class="ic"><use href="#i-scan" /></svg><span>Wärmebild fixieren</span></button>
+    </div>
+    <dl class="wrap th-stats">
+      <div><dt class="mono">ungedämmt</dt><dd class="display"><span class="count" data-to="94">94</span><small>W/m</small></dd></div>
+      <div><dt class="mono">gedämmt</dt><dd class="display"><span class="count" data-to="30">30</span><small>W/m</small></dd></div>
+      <div><dt class="mono">amortisiert</dt><dd class="display">≈ <span class="count" data-to="2.4" data-dec="1">2,4</span><small>Jahre</small></dd></div>
+    </dl>
+  </section>
+
+  <section class="person" id="team" aria-labelledby="h-d">
+    <canvas class="iso" id="iso-person" aria-hidden="true"></canvas>
+    <div class="ps-stage" id="ps-stage">
+      <p class="kicker mono wrap">Die Equipe · drei Leute, ein Standard</p>
+      <h2 id="h-d" class="ps-name display" aria-live="polite"><span id="ps-name">{TEAM[0].name}</span></h2>
+      <div class="ps-fig" id="ps-fig">
+        {TEAM.map((t, i) => <img class="ps-img" data-id={t.id} src={img(`team-${t.id}`)} alt={`${t.name}, Widmer Dämmungen`} width="820" height="912" loading="lazy" decoding="async" aria-hidden={i ? "true" : "false"} data-on={i ? undefined : ""} />)}
+      </div>
+      <div class="ps-tabs" role="tablist" aria-label="Team">
+        {TEAM.map((t, i) => (
+          <button type="button" role="tab" aria-selected={i ? "false" : "true"} data-i={i} style={`--face:url(${img(`team-${t.id}`)})`}><i class="face"></i><span>{t.name}</span><b class="prog"></b></button>
+        ))}
+      </div>
+    </div>
+    <div class="wrap ps-info">
+      <h3 class="ps-claim display">Halten, was sie <em>versprechen.</em></h3>
+      <p class="sub">Roger, Denis und Marc kommen selbst auf die Baustelle, messen nach, rechnen nach und sagen Ihnen ehrlich, was sich lohnt. Und wenn's drauf ankommt, stehen sie am nächsten Morgen da.</p>
+      <dl class="facts">
+        <div><dt class="mono">Firma</dt><dd>{C.company}, Hägendorf SO</dd></div>
+        <div><dt class="mono">Einsatzgebiet</dt><dd>{C.areas.join(", ")}</dd></div>
+        <div><dt class="mono">Offerte</dt><dd>Verbindlich, innert zehn Arbeitstagen</dd></div>
+      </dl>
+      <a class="btn sticker mag" href={C.tel}><svg class="ic"><use href="#i-phone" /></svg>Roger anrufen · {C.phone}</a>
+    </div>
+  </section>
+
+  <section class="plan paper" id="ablauf" aria-labelledby="h-a" data-theme="light">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="kicker mono">Bauprogramm</p>
+        <h2 id="h-a" class="display split">So <em>läuft's.</em></h2>
+      </header>
+      <ol class="gantt">
+        {STEPS.map((s) => (
+          <li class="g-row" style={`--a:${s.from};--b:${s.to}`}>
+            <div class="g-txt"><b>{s.name}</b><span>{s.text}</span></div>
+            <div class="g-track"><i class="g-bar"></i></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="contact" id="kontakt" aria-labelledby="h-k">
+    <canvas class="iso" id="iso-contact" aria-hidden="true"></canvas>
+    <div class="wrap ct">
+      <p class="kicker mono"><span class="dot"></span>Kontakt · Offerte innert 10 Arbeitstagen</p>
+      <h2 id="h-k" class="display split">Wir kommen mit Massband und <em>Rechenstift</em> vorbei.</h2>
+      <a class="ct-tel display mag" href={C.tel}>{C.phone}</a>
+      <div class="ct-grid">
+        <a class="ct-card" href={`mailto:${C.email}?subject=Offerte%20Dämmung`}><svg class="ic"><use href="#i-mail" /></svg><span><small class="mono">E-Mail</small>{C.email}</span><svg class="ic go"><use href="#i-ne" /></svg></a>
+        <a class="ct-card" href={C.maps} target="_blank" rel="noopener"><svg class="ic"><use href="#i-pin" /></svg><span><small class="mono">Werkstatt</small>{C.street}, {C.city} {C.region}</span><svg class="ic go"><use href="#i-ne" /></svg></a>
+      </div>
+    </div>
+    <footer class="wrap foot">
+      <span class="foot-mark" set:html={mark.replace("<svg", '<svg aria-hidden="true"')} />
+      <span>© 2026 {C.company}</span>
+      <nav class="foot-links" aria-label="Rechtliches"><a href="impressum">Impressum</a><a href="datenschutz">Datenschutz</a></nav>
+    </footer>
+  </section>
+</main>
+
+<nav class="dock" id="dock" aria-label="Schnellkontakt">
+  <a class="dock-call" href={C.tel} aria-label={`Anrufen: ${C.phone}`}><svg class="ic"><use href="#i-phone" /></svg></a>
+  <a class="dock-main" href="#kontakt">Offerte anfragen<svg class="ic"><use href="#i-arrow" /></svg></a>
+</nav>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sh-title">
+  <div class="sh-grab" aria-hidden="true"></div>
+  <button class="round sh-x" type="button" id="sh-x" aria-label="Schliessen"><svg class="ic"><use href="#i-x" /></svg></button>
+  <div class="sh-body" id="sh-body"></div>
+</dialog>
+
+<dialog class="menu" id="menu" aria-label="Menü">
+  <button class="round menu-x" type="button" id="menu-x" aria-label="Menü schliessen"><svg class="ic"><use href="#i-x" /></svg></button>
+  <nav class="menu-nav" aria-label="Seiten">
+    <a href="#schnitt">Aufbau</a><a href="#leistungen">Leistungen</a><a href="#waermebild">Wärmebild</a><a href="#baustelle">Baustelle</a><a href="#team">Team</a><a href="#kontakt">Kontakt</a>
+  </nav>
+  <div class="menu-foot mono"><a href={C.tel}>{C.phone}</a><a href={`mailto:${C.email}`}>{C.email}</a><span>{C.street} · {C.city}</span></div>
+</dialog>
+
+<div class="cursor" id="cursor" aria-hidden="true"><i></i><span></span></div>
+
+<script id="data" type="application/json" set:html={JSON.stringify({ MODES, SERVICES, TEAM })} />
+<script>import "../scripts/app.js";</script>
+</body>
+</html>
