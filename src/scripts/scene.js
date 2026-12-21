@@ -7,7 +7,7 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, MeshStandardMaterial, BufferGeometry, Float32BufferAttribute,
   Quaternion, Vector3, Color, PMREMGenerator, DirectionalLight, AmbientLight, ACESFilmicToneMapping, SRGBColorSpace,
-  NoColorSpace, Object3D, TextureLoader, CanvasTexture, RepeatWrapping, DoubleSide, Points, PointsMaterial, BufferAttribute,
+  NoColorSpace, Object3D, TextureLoader, CanvasTexture, RepeatWrapping, DoubleSide,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { mountIso } from "./iso.js";
@@ -89,44 +89,6 @@ function layer(s0, s1, a0, a1, len, z0) {
 }
 
 // soft streaks for the medium: it flows instead of sitting there as a solid plug
-// soft points round the pipe face: rising motes of heat, or drops that form under a cold pipe and fall
-function specks(n, r, up, color, z) {
-  const c = document.createElement("canvas"); c.width = c.height = 64;
-  const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, "#fff"); g.addColorStop(.35, "rgba(255,255,255,.6)"); g.addColorStop(1, "rgba(255,255,255,0)");
-  x.fillStyle = g; x.fillRect(0, 0, 64, 64);
-  const pos = new Float32Array(n * 3), col = new Float32Array(n * 4), life = new Float32Array(n), seed = new Float32Array(n);
-  const tint = new Color(color).lerp(new Color("#ffffff"), up ? .45 : .35);
-  const spawn = (i, fresh) => {
-    const a = up ? Math.PI * (.1 + .8 * Math.random()) : -Math.PI / 2 + (Math.random() - .5) * .9;
-    pos[i * 3] = Math.cos(a) * r * 1.04; pos[i * 3 + 1] = Math.sin(a) * r * 1.04; pos[i * 3 + 2] = z + Math.random() * .05;
-    life[i] = fresh ? Math.random() : 0; seed[i] = Math.random();
-  };
-  for (let i = 0; i < n; i++) spawn(i, true);
-  const geo = new BufferGeometry();
-  // BufferAttribute (not Float32BufferAttribute, which copies) so the arrays written below are the ones drawn
-  geo.setAttribute("position", new BufferAttribute(pos, 3)); geo.setAttribute("color", new BufferAttribute(col, 4)); // rgba: each speck fades on its own
-  // three sizes points without the field of view: / tan brings them to world size for this narrow lens
-  const mat = new PointsMaterial({ size: (up ? r * .13 : r * .22) / Math.tan((22 * Math.PI) / 360), map: new CanvasTexture(c), vertexColors: true, transparent: true,
-    depthWrite: false, toneMapped: false });
-  const points = new Points(geo, mat); points.frustumCulled = false;
-  const span = up ? 2.6 : 1.8;
-  return { points, step(dt, alpha) {
-    points.visible = alpha > .01;
-    if (!points.visible) return;
-    for (let i = 0; i < n; i++) {
-      life[i] += dt / span / (.7 + seed[i] * .6);
-      if (life[i] >= 1) spawn(i, false);
-      const l = life[i], k = i * 3, q = i * 4;
-      if (up) { pos[k + 1] += dt * r * (.5 + seed[i] * .5); pos[k] += Math.sin(l * 6 + seed[i] * 9) * dt * r * .12; }
-      else if (l > .45) pos[k + 1] -= dt * r * 9 * (l - .45); // the drop hangs, grows, lets go
-      const f = Math.sin(Math.PI * Math.min(1, l * (up ? 1 : 1.15))) * alpha * (up ? .7 : .9);
-      col[q] = tint.r; col[q + 1] = tint.g; col[q + 2] = tint.b; col[q + 3] = f;
-    }
-    geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = true;
-  } };
-}
-
 function flow() {
   const c = document.createElement("canvas"); c.width = 64; c.height = 256;
   const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 64, 256);
@@ -213,10 +175,6 @@ export function mountScene(section) {
   };
   const outer = (s) => (typeof s === "number" ? s : Math.max(s[0], s[1]));
 
-  // the bare pipe at work: heat rises off it, cold pulls drops out of the air. Gone once the shells close.
-  const motes = field && !box ? specks(field > 0 ? 46 : 16, outer(S.pipe), field > 0, accent, FRONT.pipe) : null;
-  if (motes) scene.add(motes.points);
-
   // heat field behind the model
   const isoCanvas = section.querySelector(".scene-iso");
   const inkOf = () => (document.documentElement.dataset.theme === "dark" ? "#5f8797" : "#8c9ca3");
@@ -253,9 +211,8 @@ export function mountScene(section) {
     const step = inOut(band(p, .42, .64)), part = inOut(band(p, .6, .74));
 
     // camera: end on, the jacket fills a fixed share of the screen; later the whole cut fits
-    // the bare pipe comes close first; as the shells arrive the camera backs off until the jacket has its share
-    const R0 = Math.min(W, H) * (wide ? .19 : .25), ext = outer(S.mantle), extNow = lerp(Math.min(ext, outer(S.pipe) * 1.8), ext, ins);
-    const d0 = (extNow * (H / 2)) / (R0 * tan) + FRONT.mantle;
+    const R0 = Math.min(W, H) * (wide ? .19 : .25), ext = outer(S.mantle);
+    const d0 = (ext * (H / 2)) / (R0 * tan) + FRONT.mantle;
     const fit = wide ? Math.min(W * .5, H * .95) : W * .98, span = box ? 8.6 : 7.4;
     const d1 = (span * (H / 2)) / (fit * tan);
     const dist = lerp(d0, d1, turn);
@@ -280,7 +237,6 @@ export function mountScene(section) {
     parts.mantleR.position.set((1 - jac) * far + part * .42, 0, -part * .25);
     parts.mantleL.position.set(-(1 - jac) * far - part * .42, 0, -part * .25);
     streaks.offset.y = (streaks.offset.y - dt * .22) % 1;
-    if (motes) motes.step(still ? 0 : dt, 1 - band(p, .06, .2));
 
     renderer.render(scene, camera);
 
@@ -291,9 +247,6 @@ export function mountScene(section) {
       iso.setSource((v.x + 1) / 2 * W, (1 - v.y) / 2 * H, rPx(lerp(outer(S.pipe), ext, ins)));
       iso.setIns(band(p, .12, .36));
       iso.setAlpha(1 - band(p, .38, .52));
-      // a glow of the sector colour round the bare pipe, it dies down as the insulation closes
-      pin.style.setProperty("--gx", `${((v.x + 1) / 2 * 100).toFixed(2)}%`); pin.style.setProperty("--gy", `${((1 - v.y) / 2 * 100).toFixed(2)}%`);
-      pin.style.setProperty("--gr", `${Math.round(rPx(outer(S.pipe)) * 5)}px`); pin.style.setProperty("--ga", (1 - ins * .8).toFixed(3));
     }
 
     // copy
