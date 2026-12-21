@@ -12,22 +12,6 @@ addEventListener("click", (e) => {
   try { sessionStorage.setItem("wd-tap", JSON.stringify({ x: Math.round(e.clientX), y: Math.round(e.clientY) })); } catch { }
 });
 
-// ── theme: the toggle (dark brand page by default, paper on request); opens as a circle ──
-const setTheme = (t, x, y) => {
-  if (d.dataset.theme === t) return;
-  if (!document.startViewTransition || reduce) { d.dataset.theme = t; return; }
-  d.style.setProperty("--rx", x + "px"); d.style.setProperty("--ry", y + "px");
-  d.classList.add("vt-circle", "vt-theme");
-  document.startViewTransition(() => { d.dataset.theme = t; }).finished.finally(() => d.classList.remove("vt-circle", "vt-theme"));
-};
-const btn = document.getElementById("theme");
-const fromBtn = (t) => { const r = btn.getBoundingClientRect(); setTheme(t, r.left + r.width / 2, r.top + r.height / 2); };
-btn?.addEventListener("click", () => {
-  const t = d.dataset.theme === "dark" ? "light" : "dark";
-  try { localStorage.setItem("wd-theme", t); } catch { }
-  fromBtn(t);
-});
-
 // ── headings rise word by word ──
 document.querySelectorAll("[data-split]").forEach((h) => {
   h.innerHTML = h.textContent.trim().split(/\s+/).map((w, k) => `<span class="w"><span style="--k:${k}">${w}</span></span>`).join(" ");

@@ -174,14 +174,17 @@ export function mountScene(section) {
     medium: anchor("medium", box ? [0, -S.medium[1] * .35, FRONT.pipe] : B.film ? [0, -S.medium * (1 - B.film / 2), FRONT.pipe] : [0, 0, FRONT.pipe]),
   };
   const outer = (s) => (typeof s === "number" ? s : Math.max(s[0], s[1]));
+  // the model's outline for the names: rings at every layer end, the jacket a little wider for its parting
+  const hull = [];
+  for (const [r, z] of [[ext0() + .45, BACK], [ext0() + .45, FRONT.mantle], [outer(S.insul), FRONT.insul], [outer(S.pipe), FRONT.pipe], [outer(S.pipe), BACK]])
+    for (let i = 0; i < 16; i++) hull.push(new Vector3(Math.cos(i / 16 * TAU) * r, Math.sin(i / 16 * TAU) * r, z));
+  function ext0() { return outer(S.mantle); }
 
   // heat field behind the model
   const isoCanvas = section.querySelector(".scene-iso");
-  const inkOf = () => (document.documentElement.dataset.theme === "dark" ? "#5f8797" : "#8c9ca3");
   // sound travels as rings: few lines per ring, or the field turns to noise
-  const iso = mountIso(isoCanvas, { pointerEl: pin, levels: field === 0 ? 2 : 14, ink: inkOf(), ins: 0 });
+  const iso = mountIso(isoCanvas, { pointerEl: pin, levels: field === 0 ? 2 : 14, ink: "#5f8797", ins: 0 });
   iso?.setMode(field, accent);
-  new MutationObserver(() => iso?.setInk(inkOf())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   // the copy that follows the sequence
   const num = section.querySelector(".num"), from = +section.dataset.from, to = +section.dataset.to, dec = +section.dataset.dec;
@@ -217,7 +220,7 @@ export function mountScene(section) {
     const d1 = (span * (H / 2)) / (fit * tan);
     const dist = lerp(d0, d1, turn);
     camera.position.set(0, 0, dist); camera.lookAt(0, 0, 0);
-    const cx = W * (wide ? .34 : .5), cy = H * (wide ? .5 : .36);
+    const cx = W * (wide ? .34 : .5), cy = H * (wide ? .5 : .32);
     camera.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H); camera.updateProjectionMatrix();
 
     model.quaternion.slerpQuaternions(q0, q1, turn);
@@ -260,10 +263,19 @@ export function mountScene(section) {
     const g = out3(band(p, .72, .82));
     gain.style.opacity = g; gain.style.translate = `0 ${24 * (1 - g)}px`; gain.style.visibility = g > .01 ? "visible" : "hidden";
     section.classList.toggle("done", part > .6);
-    for (const li of tags) {
-      anchors[li.dataset.k].getWorldPosition(v); v.project(camera);
-      li.style.setProperty("--x", ((v.x + 1) / 2).toFixed(4)); li.style.setProperty("--y", ((1 - v.y) / 2).toFixed(4));
+    // names sit off the model, on the dark page, never on its light surfaces: up above the outline, down below it.
+    // Several on one side stack in rows, ordered so no leader crosses a name (up names run left, down names right).
+    let top = H, bot = 0;
+    for (const h of hull) { v.copy(h).applyMatrix4(model.matrixWorld).project(camera); const y = (1 - v.y) / 2 * H; if (y < top) top = y; if (y > bot) bot = y; }
+    const at = tags.map((li) => { anchors[li.dataset.k].getWorldPosition(v); v.project(camera); return { li, x: (v.x + 1) / 2, y: (1 - v.y) / 2, up: li.classList.contains("up") }; });
+    const row = wide ? 54 : 46, gap = 18;
+    for (const up of [true, false]) {
+      at.filter((a) => a.up === up).sort((a, b) => (up ? a.x - b.x : b.x - a.x)).forEach((a, i) => {
+        const y = a.y * H, len = up ? y - (top - gap - i * row) : bot + gap + i * row - y;
+        a.li.style.setProperty("--len", `${Math.max(24, Math.round(len))}px`);
+      });
     }
+    for (const a of at) { a.li.style.setProperty("--x", a.x.toFixed(4)); a.li.style.setProperty("--y", a.y.toFixed(4)); }
     dirty = false;
   }
 
