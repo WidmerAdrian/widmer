@@ -1,0 +1,34 @@
+---
+// The people, why to call them, and how. Ends every page. The start page shows the whole team, one at a time
+// (tabs, swipe, a timer), a sector page Roger alone, compact. Heat lines follow the portrait (team.js).
+import { CONTACT as C, TEAM, WHY } from "../data/content.js";
+const { subject = "Offerte Dämmung", people = TEAM, heat = "#eb5b56" } = Astro.props;
+const many = people.length > 1;
+const src = (t) => `assets/img/team-${t.id}.webp`;
+---
+<section class="contact" id="kontakt" aria-labelledby="h-kontakt">
+  <div class:list={["crew grain", { solo: !many }]} data-crew style={`--heat:${heat}`}>
+    <canvas class="crew-iso" aria-hidden="true"></canvas>
+    <p class="crew-name display" aria-hidden="true"><span>{people[0].name}</span></p>
+    <div class="crew-fig">
+      {people.map((t, i) => (
+        <img class="crew-img" src={src(t)} alt={`${t.name}, Widmer Dämmungen`} width="820" height="912" loading="lazy" decoding="async" data-name={t.name} data-on={i ? undefined : ""} aria-hidden={i ? "true" : undefined} />
+      ))}
+    </div>
+    {many && (
+      <div class="crew-tabs" role="tablist" aria-label="Team">
+        {people.map((t, i) => (
+          <button type="button" role="tab" aria-selected={i ? "false" : "true"} data-i={i}><img src={src(t)} alt="" width="820" height="912" loading="lazy" decoding="async" /><span>{t.name}</span><b class="prog"></b></button>
+        ))}
+      </div>
+    )}
+    <div class="crew-copy">
+      <h2 id="h-kontakt" class="display" data-split>Wir kommen vorbei.</h2>
+      <ul class="why" data-reveal>{WHY.map((w) => <li>{w}</li>)}</ul>
+      <div class="actions" data-reveal>
+        <a class="btn" href={C.tel}>Anrufen, {C.phone}</a>
+        <a class="btn quiet" href={`mailto:${C.email}?subject=${encodeURIComponent(subject)}`}>Offerte per E-Mail</a>
+      </div>
+    </div>
+  </div>
+</section>

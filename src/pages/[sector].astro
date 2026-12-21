@@ -1,0 +1,86 @@
+---
+// One page per sector: claim and photo, the build explained live in 3D (bare pipe in its heat field, the shells
+// close, the pipe turns into the cut), the benefit, one of the team, the next sector.
+import Base from "../layouts/Base.astro";
+import Contact from "../components/Contact.astro";
+import { CONTACT as C, SECTORS, TEAM } from "../data/content.js";
+
+export const getStaticPaths = () => SECTORS.map((s, i) => ({ params: { sector: s.slug }, props: { s, next: SECTORS[(i + 1) % SECTORS.length] } }));
+const { s, next } = Astro.props;
+const photo = (f) => ({ src: `assets/img/${f}-1600.webp`, srcset: `assets/img/${f}-800.webp 800w, assets/img/${f}-1600.webp 1600w` });
+const head = { ...photo(s.photo.file), sizes: "(min-width: 960px) 46vw, 100vw" };
+const nextImg = photo(next.photo.file);
+const sc = s.scene;
+const fmt = (n) => (sc.dec ? n.toFixed(sc.dec) : String(n)).replace(".", ",");
+// names in the cut, outermost first; they alternate above and below so they never collide
+const layers = ["mantle", "insul", "pipe", "medium"].map((k, i) => { const l = s.layers.find((x) => x[0] === k); return { k, name: l[1], value: l[2], up: i % 2 === 0 }; });
+const field = { heat: 1, drops: -1, sound: 0, air: 1 }[sc.kind];
+const subject = `Offerte ${s.service}`;
+const longest = Math.max(...s.claim.split(" ").map((w) => w.length));
+// Roger is the contact on every sector page: offers go through him
+const person = TEAM.find((t) => t.id === "roger");
+
+const at = (p) => new URL(p, Astro.site).href;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Service", name: s.service, serviceType: s.service, description: s.description, url: at(s.slug),
+      provider: { "@type": "LocalBusiness", "@id": at("/#firma"), name: C.company, telephone: "+41793302308",
+        address: { "@type": "PostalAddress", streetAddress: C.street, postalCode: C.zip, addressLocality: C.town, addressRegion: C.region, addressCountry: "CH" } },
+      areaServed: C.areas.map((name) => ({ "@type": "AdministrativeArea", name })) },
+    { "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Widmer Dämmungen", item: at("/") },
+      { "@type": "ListItem", position: 2, name: s.service, item: at(s.slug) } ] },
+  ],
+};
+---
+<Base title={`${s.title}, Widmer Dämmungen`} description={s.description} path={`/${s.slug}`} accent={s.accent} current={s.slug} jsonLd={jsonLd}>
+  <link slot="head" rel="preload" as="image" href={head.src} imagesrcset={head.srcset} imagesizes={head.sizes} />
+
+  <section class="s-hero night grain" aria-labelledby="h1">
+    <div class="s-hero-copy">
+      <h1 id="h1" class="display" style={`--chars:${longest}`}><span class="rise" set:html={s.claim.replace(/^\S+/, (w) => `<em>${w}</em>`)} /></h1>
+      <p class="lead rise">{s.lead}</p>
+      <div class="actions rise">
+        <a class="btn" href={`mailto:${C.email}?subject=${encodeURIComponent(subject)}`}>Offerte anfragen</a>
+        <a class="btn quiet" href={C.tel}>{C.phone}</a>
+      </div>
+    </div>
+    <figure class="s-photo on-dark grain">
+      <img src={head.src} srcset={head.srcset} sizes={head.sizes} width="1600" height="2400" alt={s.photo.alt} fetchpriority="high" decoding="async" />
+      <figcaption>{s.photo.line}</figcaption>
+    </figure>
+  </section>
+
+  <section class="scene" id="aufbau" aria-labelledby="h-aufbau" data-slug={s.slug} data-from={sc.from} data-to={sc.to} data-dec={sc.dec || 0} data-field={field}>
+    <div class="scene-pin">
+      <canvas class="scene-iso" aria-hidden="true"></canvas>
+      <canvas class="scene-gl" role="img" aria-label={`Aufbau der ${s.service}: ${s.layers.map((l) => l[1]).join(", ")}`}></canvas>
+      <ol class="tags">
+        {layers.map((l, i) => (
+          <li data-k={l.k} class={l.up ? "up" : "down"} style={`--i:${i}`}><span><b set:html={l.name} />{l.value && <> {l.value}</>}</span></li>
+        ))}
+      </ol>
+      <div class="scene-copy">
+        <h2 id="h-aufbau" class="sr-only">So ist die {s.service} aufgebaut</h2>
+        <div class="states">
+          <p class="state state-a">{sc.without}</p>
+          <p class="state state-b">{sc.with}</p>
+        </div>
+        {sc.from !== undefined && <p class="count"><b><span class="num">{fmt(sc.to)}</span> {sc.unit}</b><span>{sc.what}</span></p>}
+        <div class="gain">
+          <p class="gain-big">{s.benefit}.</p>
+          <p class="gain-why">{s.reason}</p>
+          <a class="btn" href={`mailto:${C.email}?subject=${encodeURIComponent(subject)}`}>Offerte für {s.service}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Contact subject={subject} people={[person]} heat={s.accent} />
+
+  <a class="next on-dark grain" href={next.slug} style={`--accent:${next.accent}`}>
+    <img src={nextImg.src} srcset={nextImg.srcset} sizes="(min-width: 960px) 40vw, 90vw" width="1600" height="2400" alt="" loading="lazy" decoding="async" />
+    <span class="next-copy"><span class="next-hint">Weiter</span><span class="display" set:html={next.claim.replace(/^\S+/, (w) => `<em>${w}</em>`)} /><span class="next-gain">{next.benefit}</span></span>
+  </a>
+</Base>

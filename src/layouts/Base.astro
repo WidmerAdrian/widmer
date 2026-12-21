@@ -1,0 +1,96 @@
+---
+// The frame every page shares: head, theme, header, the sector dock and the footer.
+// Page changes and theme changes reveal as a circle from the point that was tapped (view transitions).
+import { readFileSync } from "node:fs";
+import "../styles/site.css";
+import Seo from "../components/Seo.astro";
+import { CONTACT as C, SECTORS } from "../data/content.js";
+
+const { title, description, path = "/", noindex = false, accent = "#20b4b6", current = "", jsonLd, home = false } = Astro.props;
+const wordmark = readFileSync(`${process.cwd()}/public/assets/logo/Logo_Widmer-Daemmungen_POS_querformat.svg`, "utf8")
+  .replace(/<\?xml[^>]*>/, "").replace(/<defs>[\s\S]*?<\/defs>/, "").replace(/\s(id|data-name|style|width|height)="[^"]*"/g, "")
+  .replace("<svg", '<svg class="wm" aria-hidden="true"');
+// the logo mark in parts (cold half, warm half, ring, wave): it assembles again at the bottom of every page
+const markPaths = [...readFileSync(`${process.cwd()}/public/assets/logo/logo_standalone.svg`, "utf8").matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]);
+---
+<!doctype html>
+<html lang="de-CH" style={`--accent:${accent}`} class:list={{ home }}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#061923" />
+  <meta name="color-scheme" content="light dark" />
+  <Seo title={title} description={description} path={path} noindex={noindex} />
+  <link rel="preload" href="assets/fonts/HiBlk.woff2" as="font" type="font/woff2" crossorigin />
+  <slot name="head" />
+  {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  <script is:inline>
+    // Before first paint: the theme (stored choice, else the dark brand page), and the circle reveal for the arriving page.
+    (() => {
+      const d = document.documentElement;
+      d.classList.add("js");
+      let t = null; try { t = localStorage.getItem("wd-theme"); } catch { }
+      d.dataset.theme = t || "dark";
+      addEventListener("pagereveal", (e) => {
+        if (!e.viewTransition) return;
+        let p = null; try { p = JSON.parse(sessionStorage.getItem("wd-tap")); sessionStorage.removeItem("wd-tap"); } catch { }
+        if (!p) return;
+        d.style.setProperty("--rx", p.x + "px"); d.style.setProperty("--ry", p.y + "px");
+        d.classList.add("vt-circle");
+        e.viewTransition.finished.finally(() => d.classList.remove("vt-circle"));
+      });
+    })();
+  </script>
+  <script type="speculationrules" set:html={JSON.stringify({ prerender: [{ where: { href_matches: "/*" }, eagerness: "moderate" }] })} />
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./" aria-label="Widmer Dämmungen, Startseite"><Fragment set:html={wordmark} /></a>
+  <button class="theme" type="button" id="theme" aria-label="Hell oder dunkel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" /></svg>
+  </button>
+</header>
+
+<main>
+  <slot />
+</main>
+
+<footer class="foot" id="foot">
+  <div class="foot-map">
+    <iframe title={`Karte: ${C.company}, ${C.street}, ${C.zip} ${C.town}`} src={`https://maps.google.com/maps?q=${encodeURIComponent(`${C.street}, ${C.zip} ${C.town}`)}&z=15&output=embed`}
+      loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+  <div class="foot-info">
+    <a class="foot-brand" href="./" aria-label={`${C.company}, Startseite`}>
+      <svg class="foot-mark" viewBox="81.12 0 120.77 119.91" aria-hidden="true" data-reveal>
+        <path class="m-ring" d={markPaths[2]} /><path class="m-cold" d={markPaths[0]} /><path class="m-warm" d={markPaths[1]} /><path class="m-wave" d={markPaths[3]} />
+      </svg>
+      <span>{C.company}</span>
+    </a>
+    <address class="foot-col">
+      <a href={C.maps}>{C.street}<br />{C.zip} {C.town}</a>
+      <a href={C.tel}>{C.phone}</a><a href={`mailto:${C.email}`}>{C.email}</a>
+    </address>
+    <nav class="foot-col" aria-label="Bereiche">
+      {SECTORS.map((s) => <a href={s.slug} style={`--c:${s.accent}`}>{s.label}</a>)}
+    </nav>
+    <nav class="foot-legal" aria-label="Rechtliches"><a href="impressum">Impressum</a><a href="datenschutz">Datenschutz</a></nav>
+  </div>
+</footer>
+
+<nav class="dock" id="dock" aria-label="Bereiche">
+  <div class="dock-tabs">
+    {SECTORS.map((s) => (
+      <a href={s.slug} data-slug={s.slug} style={`--c:${s.accent};--vt:dock-${s.slug}`} aria-current={current === s.slug ? "page" : undefined}>
+        {current === s.slug && <i class="dock-ind" aria-hidden="true"></i>}<span>{s.label}</span>
+      </a>
+    ))}
+  </div>
+  <a class="dock-call" href={C.tel} aria-label={`Roger anrufen, ${C.phone}`}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+  </a>
+</nav>
+
+<script>import "../scripts/site.js";</script>
+</body>
+</html>

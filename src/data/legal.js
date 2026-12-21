@@ -12,7 +12,8 @@ export const UPDATED = "November 2026";
 
 // every picture that is not the company's own, with its source and licence
 export const PHOTOS = [
-  ["Leistungen, Wärme", "Sonny Sixteen", "https://www.pexels.com/photo/14845870/"],
-  ["Leistungen, Schall", "Kerim Eveyik", "https://www.pexels.com/photo/15866139/"],
-  ["Leistungen, Lüftung", "Mike van Schoonderwalt", "https://www.pexels.com/photo/5502720/"],
+  ["Wärme", "Mariia Stepanova", "https://www.pexels.com/photo/36983669/"],
+  ["Kälte", "Arshan Ali", "https://www.pexels.com/photo/5711732/"],
+  ["Schall", "SHVETS production", "https://www.pexels.com/photo/8037024/"],
+  ["Lüftung", "Bingqian Li", "https://www.pexels.com/photo/32032996/"],
 ];

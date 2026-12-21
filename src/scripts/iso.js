@@ -53,7 +53,8 @@ void main() {
   } else {
     // sound: rings travel out from the pipe and from the pointer, and fade where the insulation takes them
     float att = exp(-max(r - 1., 0.) * mix(.25, 1.1, ins));
-    ring = sin((r * 4.2 - t * 1.6) * 3.14159) * att * step(1., r);
+    float rs = length(p - src.xy) / max(src.z, res.y * .22);    // calm spacing: about 1/20 of the height between lines
+    ring = sin((rs * 4.2 - t * 1.6) * 3.14159) * att * step(1., r);
     for (int i = 0; i < 6; i++) {
       vec4 q = ptr[i]; if (q.w <= 0.) continue;
       float d = length(p - q.xy) / (res.y * .08);
@@ -158,6 +159,7 @@ export function mountIso(canvas, opts = {}) {
     setMode(m, accent) { target.mode = m; if (accent) { if (m < 0) target.cold = hex(accent); else target.hot = hex(accent); } if (still) draw(performance.now()); },
     setSource(x, y, r) { S.src = [x, y, r]; if (still) draw(performance.now()); },
     setAlpha(a) { target.alpha = a; },
+    setInk(h) { S.ink = hex(h); target.ink = S.ink; if (still) draw(performance.now()); },
     setIns(v) { target.ins = v; },
     /** the field at a point, in 0..1, without the drift: what the readout shows */
     sample(x, y) {
